@@ -185,14 +185,21 @@ class HeadwindDevice:
             self.config = update.config
         self._fire_callbacks()
 
-    async def _write(self, payload: bytes) -> None:
+    async def _write(self, payload: bytes, response: bool = False) -> None:
         await self.connect()
         assert self._client is not None
-        _LOGGER.debug("%s: write %s", self.name, payload.hex(" "))
-        await self._client.write_gatt_char(CONTROL_CHAR_UUID, payload, response=False)
+        _LOGGER.debug(
+            "%s: write %s (%s response)",
+            self.name,
+            payload.hex(" "),
+            "with" if response else "without",
+        )
+        await self._client.write_gatt_char(
+            CONTROL_CHAR_UUID, payload, response=response
+        )
 
     async def set_mode(self, mode: HeadwindMode) -> None:
-        await self._write(set_mode_command(mode))
+        await self._write(set_mode_command(mode), response=True)
         self.mode = mode
         self._fire_callbacks()
 
