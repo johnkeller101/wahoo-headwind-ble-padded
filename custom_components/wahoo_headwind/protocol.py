@@ -65,8 +65,12 @@ def get_mode_command() -> bytes:
 
 
 def set_mode_command(mode: HeadwindMode) -> bytes:
-    """Build the command that switches the fan to ``mode``."""
-    return bytes((OPCODE_SET_MODE, int(mode)))
+    """Build the command that switches the fan to ``mode``.
+
+    Padded to four bytes (``04 MM 00 00``), the form the other Headwind
+    controllers send, instead of the bare two-byte ``04 MM``.
+    """
+    return bytes((OPCODE_SET_MODE, int(mode), 0, 0))
 
 
 def set_speed_command(percentage: int) -> bytes:
